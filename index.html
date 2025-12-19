@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Fórmula Secreta: Tu Historia en 6 Preguntas</title>
+    <!-- Tailwind CSS para diseño rápido y responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Iconos Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Montserrat para títulos, Open Sans para cuerpo -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&family=Open+Sans:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            dark: '#1E3A8A',   // Azul principal
+                            mid: '#3B82F6',    // Azul secundario
+                            light: '#EFF6FF',  // Azul muy claro
+                            accent: '#FBBF24', // Amarillo
+                            text: '#374151',   // Gris oscuro
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Open Sans', 'sans-serif'],
+                        heading: ['Montserrat', 'sans-serif'],
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'fade-in-up': 'fadeInUp 0.5s ease-out forwards',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos personalizados para efectos específicos */
+        body {
+            background-color: #F3F4F6;
+            overflow-x: hidden;
+        }
+        
+        .card-hoverable {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .card-hoverable:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.3);
+            border-color: #FBBF24;
+        }
+
+        .step-number {
+            position: absolute;
+            top: -15px;
+            left: -15px;
+            width: 40px;
+            height: 40px;
+            background: #FBBF24;
+            color: #1E3A8A;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-family: 'Montserrat', sans-serif;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            z-index: 10;
+        }
+
+        /* Ocultar scrollbar pero permitir scroll */
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Estilos para impresión (PDF) */
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white; color: black; }
+            .page-break { page-break-before: always; }
+            textarea { border: none; resize: none; overflow: visible; height: auto; }
+            .print-container { padding: 20px; border: 2px solid #1E3A8A; }
+        }
+        
+        .print-only { display: none; }
+    </style>
+</head>
+<body class="text-brand-text font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- BARRA DE NAVEGACIÓN / PROGRESO (Sticky) -->
+    <nav class="fixed top-0 w-full bg-white/95 backdrop-blur shadow-md z-50 no-print transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-2 cursor-pointer" onclick="goHome()">
+                    <i data-lucide="zap" class="text-brand-accent w-6 h-6"></i>
+                    <span class="font-heading font-bold text-brand-dark hidden sm:block">La Fórmula Secreta</span>
+                </div>
+                
+                <div class="flex-1 mx-4 max-w-md" id="progress-container" style="display:none;">
+                    <div class="flex justify-between text-xs font-bold text-brand-mid mb-1">
+                        <span>PROGRESO DE MISIÓN</span>
+                        <span id="progress-text">0%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2.5">
+                        <div id="progress-bar" class="bg-brand-accent h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-3">
+                    <button onclick="showGuide()" class="text-sm text-brand-mid font-semibold hover:text-brand-dark transition-colors flex items-center gap-1">
+                        <i data-lucide="book-open" class="w-4 h-4"></i> <span class="hidden sm:inline">Guía Maestra</span>
+                    </button>
+                    <button id="view-report-btn" onclick="finishMission()" class="bg-brand-mid text-white px-4 py-2 rounded-full text-sm font-bold shadow hover:bg-brand-dark transition-colors hidden items-center gap-2">
+                        <i data-lucide="file-check" class="w-4 h-4"></i> Informe
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <main class="flex-grow pt-20 pb-12 px-4 relative">
+        
+        <!-- PANTALLA 1: INICIO (HOME) -->
+        <section id="screen-home" class="max-w-4xl mx-auto text-center py-10 min-h-[80vh] flex flex-col justify-center items-center relative overflow-hidden">
+            <!-- Elementos decorativos de fondo -->
+            <div class="absolute top-0 left-0 w-64 h-64 bg-brand-mid/10 rounded-full blur-3xl -z-10 animate-float"></div>
+            <div class="absolute bottom-0 right-0 w-80 h-80 bg-brand-accent/10 rounded-full blur-3xl -z-10 animate-float" style="animation-delay: 2s;"></div>
+
+            <span class="bg-brand-light text-brand-dark px-4 py-1 rounded-full text-xs font-bold tracking-widest uppercase mb-6 border border-brand-mid/20">Entrenamiento Confidencial</span>
+            
+            <h1 class="font-heading text-5xl md:text-7xl font-black text-brand-dark mb-4 leading-tight">
+                La Fórmula <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-mid to-brand-dark">Secreta</span>
+            </h1>
+            
+            <p class="text-xl md:text-2xl text-brand-mid font-semibold mb-8">
+                Antes de grabar, escribir o diseñar... <br>
+                <span class="text-brand-accent bg-brand-dark/90 px-2 py-0.5 rounded">responde esto</span> para tener un guion de película.
+            </p>
+
+            <!-- Objetivo de la misión -->
+            <div class="bg-white p-6 rounded-2xl shadow-xl max-w-lg w-full mb-6 border-l-4 border-brand-accent text-left relative overflow-hidden group">
+                <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                    <i data-lucide="user-check" class="w-24 h-24 text-brand-dark"></i>
+                </div>
+                <h3 class="font-bold text-lg text-brand-dark mb-2 flex items-center gap-2">
+                    <i data-lucide="crosshair" class="w-5 h-5 text-brand-accent"></i> 
+                    Objetivo de la Misión
+                </h3>
+                <p class="text-gray-600">Construir una narrativa sólida utilizando la técnica periodística y cinematográfica <strong>5W + 1H</strong>. Tu misión es completar los 6 expedientes.</p>
+            </div>
+
+            <!-- NUEVA SECCIÓN: Explicación 5W + 1H -->
+            <div class="bg-white/80 backdrop-blur-sm p-6 rounded-2xl shadow-lg max-w-2xl w-full mb-10 text-left border border-brand-mid/20">
+                <h3 class="font-bold text-lg text-brand-dark mb-4 flex items-center gap-2">
+                    <i data-lucide="info" class="w-5 h-5 text-brand-mid"></i> 
+                    ¿Qué es el método 5W + 1H?
+                </h3>
+                <p class="text-sm text-gray-600 mb-4">
+                    Es una fórmula infalible usada por detectives, periodistas y escritores para contar historias completas. Su nombre viene de las iniciales en inglés de las 6 preguntas clave:
+                </p>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    <div class="bg-blue-50 p-2 rounded-lg border border-blue-100 flex flex-col items-center text-center">
+                        <span class="text-xs font-bold text-brand-mid uppercase">Who?</span>
+                        <strong class="text-brand-dark">¿QUIÉN?</strong>
+                    </div>
+                    <div class="bg-blue-50 p-2 rounded-lg border border-blue-100 flex flex-col items-center text-center">
+                        <span class="text-xs font-bold text-brand-mid uppercase">What?</span>
+                        <strong class="text-brand-dark">¿QUÉ?</strong>
+                    </div>
+                    <div class="bg-blue-50 p-2 rounded-lg border border-blue-100 flex flex-col items-center text-center">
+                        <span class="text-xs font-bold text-brand-mid uppercase">Where?</span>
+                        <strong class="text-brand-dark">¿DÓNDE?</strong>
+                    </div>
+                    <div class="bg-blue-50 p-2 rounded-lg border border-blue-100 flex flex-col items-center text-center">
+                        <span class="text-xs font-bold text-brand-mid uppercase">When?</span>
+                        <strong class="text-brand-dark">¿CUÁNDO?</strong>
+                    </div>
+                    <div class="bg-blue-50 p-2 rounded-lg border border-blue-100 flex flex-col items-center text-center">
+                        <span class="text-xs font-bold text-brand-mid uppercase">Why?</span>
+                        <strong class="text-brand-dark">¿POR QUÉ?</strong>
+                    </div>
+                    <div class="bg-yellow-50 p-2 rounded-lg border border-yellow-200 flex flex-col items-center text-center ring-2 ring-yellow-400/20">
+                        <span class="text-xs font-bold text-yellow-600 uppercase">How?</span> <!-- El +1H -->
+                        <strong class="text-brand-dark">¿CÓMO?</strong>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="startMission()" class="group relative px-8 py-4 bg-brand-accent text-brand-dark font-black text-lg rounded-full shadow-lg overflow-hidden transition-transform hover:scale-105 hover:shadow-2xl">
+                <span class="relative z-10 flex items-center gap-2">
+                    COMENZAR MISIÓN <i data-lucide="arrow-right" class="w-5 h-5 transition-transform group-hover:translate-x-1"></i>
+                </span>
+                <div class="absolute inset-0 bg-white/30 transform -skew-x-12 -translate-x-full group-hover:translate-x-full transition-transform duration-700"></div>
+            </button>
+        </section>
+
+        <!-- PANTALLA 2: TABLERO DE MISIÓN (DASHBOARD) -->
+        <section id="screen-dashboard" class="max-w-6xl mx-auto hidden animate-fade-in-up">
+            <div class="text-center mb-10">
+                <h2 class="font-heading text-3xl font-bold text-brand-dark">Tablero de Estrategia</h2>
+                <p class="text-gray-600">Completa cada tarjeta para desbloquear tu historia completa.</p>
+            </div>
+
+            <!-- Grid de Tarjetas -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 gap-y-12 px-2">
+                
+                <!-- 1. QUIÉN -->
+                <article class="relative bg-white p-6 rounded-2xl shadow-sm border-2 border-transparent card-hoverable group" id="card-1">
+                    <div class="step-number">1</div>
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="font-heading text-xl font-bold text-brand-dark">¿QUIÉN?</h3>
+                            <span class="text-xs font-semibold text-brand-mid uppercase tracking-wide">El Protagonista</span>
+                        </div>
+                        <div class="bg-blue-50 p-2 rounded-lg">
+                            <i data-lucide="user" class="w-6 h-6 text-brand-mid"></i>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-500 mb-3 italic">"Todo héroe tiene una identidad y una debilidad."</p>
+                    <p class="font-bold text-sm text-brand-text mb-2">Describe a tu personaje principal:</p>
+                    <textarea 
+                        id="input-who" 
+                        class="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-transparent outline-none text-sm transition-all h-24 resize-none"
+                        placeholder="Ej: Leo, un robot curioso que nunca ha salido de su fábrica..."
+                        oninput="saveProgress()"></textarea>
+                    
+                    <!-- Feedback visual de completado -->
+                    <div class="absolute bottom-3 right-3 opacity-0 transition-opacity check-mark text-green-500">
+                        <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                    </div>
+                </article>
+
+                <!-- 2. DÓNDE -->
+                <article class="relative bg-white p-6 rounded-2xl shadow-sm border-2 border-transparent card-hoverable group" id="card-2">
+                    <div class="step-number">2</div>
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="font-heading text-xl font-bold text-brand-dark">¿DÓNDE?</h3>
+                            <span class="text-xs font-semibold text-brand-mid uppercase tracking-wide">El Escenario</span>
+                        </div>
+                        <div class="bg-blue-50 p-2 rounded-lg">
+                            <i data-lucide="map-pin" class="w-6 h-6 text-brand-mid"></i>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-500 mb-3 italic">"El lugar define los obstáculos."</p>
+                    <p class="font-bold text-sm text-brand-text mb-2">Describe el entorno físico:</p>
+                    <textarea 
+                        id="input-where" 
+                        class="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-transparent outline-none text-sm transition-all h-24 resize-none"
+                        placeholder="Ej: En Neo-Tokyo, una ciudad flotante donde siempre llueve..."
+                        oninput="saveProgress()"></textarea>
+                    <div class="absolute bottom-3 right-3 opacity-0 transition-opacity check-mark text-green-500">
+                        <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                    </div>
+                </article>
+
+                <!-- 3. CUÁNDO -->
+                <article class="relative bg-white p-6 rounded-2xl shadow-sm border-2 border-transparent card-hoverable group" id="card-3">
+                    <div class="step-number">3</div>
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="font-heading text-xl font-bold text-brand-dark">¿CUÁNDO?</h3>
+                            <span class="text-xs font-semibold text-brand-mid uppercase tracking-wide">El Tiempo</span>
+                        </div>
+                        <div class="bg-blue-50 p-2 rounded-lg">
+                            <i data-lucide="clock" class="w-6 h-6 text-brand-mid"></i>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-500 mb-3 italic">"El contexto temporal crea urgencia."</p>
+                    <p class="font-bold text-sm text-brand-text mb-2">Época, momento del día o evento:</p>
+                    <textarea 
+                        id="input-when" 
+                        class="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-transparent outline-none text-sm transition-all h-24 resize-none"
+                        placeholder="Ej: En el año 3050, justo la noche antes del 'Gran Apagón'..."
+                        oninput="saveProgress()"></textarea>
+                    <div class="absolute bottom-3 right-3 opacity-0 transition-opacity check-mark text-green-500">
+                        <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                    </div>
+                </article>
+
+                <!-- 4. QUÉ -->
+                <article class="relative bg-white p-6 rounded-2xl shadow-sm border-2 border-transparent card-hoverable group" id="card-4">
+                    <div class="step-number">4</div>
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="font-heading text-xl font-bold text-brand-dark">¿QUÉ?</h3>
+                            <span class="text-xs font-semibold text-brand-mid uppercase tracking-wide">El Conflicto</span>
+                        </div>
+                        <div class="bg-blue-50 p-2 rounded-lg">
+                            <i data-lucide="zap" class="w-6 h-6 text-brand-mid"></i>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-500 mb-3 italic">"Sin problema no hay historia."</p>
+                    <p class="font-bold text-sm text-brand-text mb-2">¿Qué sucede? ¿Cuál es el problema?:</p>
+                    <textarea 
+                        id="input-what" 
+                        class="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-transparent outline-none text-sm transition-all h-24 resize-none"
+                        placeholder="Ej: Leo encuentra una batería infinita que todos quieren robar..."
+                        oninput="saveProgress()"></textarea>
+                    <div class="absolute bottom-3 right-3 opacity-0 transition-opacity check-mark text-green-500">
+                        <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                    </div>
+                </article>
+
+                <!-- 5. POR QUÉ -->
+                <article class="relative bg-white p-6 rounded-2xl shadow-sm border-2 border-transparent card-hoverable group" id="card-5">
+                    <div class="step-number">5</div>
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="font-heading text-xl font-bold text-brand-dark">¿POR QUÉ?</h3>
+                            <span class="text-xs font-semibold text-brand-mid uppercase tracking-wide">La Motivación</span>
+                        </div>
+                        <div class="bg-blue-50 p-2 rounded-lg">
+                            <i data-lucide="heart" class="w-6 h-6 text-brand-mid"></i>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-500 mb-3 italic">"La razón emocional que mueve todo."</p>
+                    <p class="font-bold text-sm text-brand-text mb-2">¿Por qué es importante para el héroe?:</p>
+                    <textarea 
+                        id="input-why" 
+                        class="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-transparent outline-none text-sm transition-all h-24 resize-none"
+                        placeholder="Ej: Porque quiere usarla para reactivar a su creador perdido..."
+                        oninput="saveProgress()"></textarea>
+                    <div class="absolute bottom-3 right-3 opacity-0 transition-opacity check-mark text-green-500">
+                        <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                    </div>
+                </article>
+
+                <!-- 6. CÓMO -->
+                <article class="relative bg-white p-6 rounded-2xl shadow-sm border-2 border-transparent card-hoverable group" id="card-6">
+                    <div class="step-number">6</div>
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="font-heading text-xl font-bold text-brand-dark">¿CÓMO?</h3>
+                            <span class="text-xs font-semibold text-brand-mid uppercase tracking-wide">La Resolución</span>
+                        </div>
+                        <div class="bg-blue-50 p-2 rounded-lg">
+                            <i data-lucide="key" class="w-6 h-6 text-brand-mid"></i>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-500 mb-3 italic">"El camino que toma la historia."</p>
+                    <p class="font-bold text-sm text-brand-text mb-2">¿Cómo enfrenta el problema?:</p>
+                    <textarea 
+                        id="input-how" 
+                        class="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-transparent outline-none text-sm transition-all h-24 resize-none"
+                        placeholder="Ej: Usando su ingenio para crear trampas y escapar hacia el laboratorio..."
+                        oninput="saveProgress()"></textarea>
+                    <div class="absolute bottom-3 right-3 opacity-0 transition-opacity check-mark text-green-500">
+                        <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                    </div>
+                </article>
+
+            </div>
+
+            <!-- Botón de acción flotante (se muestra al final) -->
+            <div class="mt-12 text-center pb-20">
+                <button onclick="finishMission()" class="bg-brand-dark text-white px-8 py-4 rounded-xl font-bold text-lg shadow-lg hover:bg-brand-mid hover:shadow-xl transition-all flex items-center gap-3 mx-auto">
+                    <i data-lucide="file-text" class="w-6 h-6"></i> GENERAR INFORME DE MISIÓN
+                </button>
+            </div>
+        </section>
+
+        <!-- PANTALLA 3: INFORME FINAL (REPORT) -->
+        <section id="screen-report" class="max-w-3xl mx-auto hidden animate-fade-in-up">
+            <div class="bg-white p-8 md:p-12 rounded-xl shadow-2xl relative overflow-hidden print-container">
+                
+                <!-- Sello decorativo -->
+                <div class="absolute top-4 right-4 border-4 border-brand-accent/30 text-brand-accent/30 rounded-full w-24 h-24 flex items-center justify-center font-black transform rotate-12 text-xs text-center p-2 no-print">
+                    MISIÓN CUMPLIDA
+                </div>
+
+                <header class="border-b-2 border-brand-dark pb-6 mb-8">
+                    <div class="flex items-center gap-3 mb-2 text-brand-dark">
+                        <i data-lucide="shield-check" class="w-8 h-8"></i>
+                        <h2 class="font-heading text-3xl font-black uppercase">Informe Confidencial</h2>
+                    </div>
+                    <p class="text-sm text-gray-500">Agente de Narrativa: <span class="font-mono bg-gray-100 px-2 py-1 rounded">Invitado</span> | Fecha: <span id="current-date"></span></p>
+                </header>
+
+                <div class="space-y-6 text-gray-700 leading-relaxed" id="story-content">
+                    <!-- El contenido generado se inyectará aquí -->
+                </div>
+
+                <div class="mt-10 pt-6 border-t border-gray-200 no-print flex flex-col sm:flex-row gap-4 justify-between items-center">
+                    <button onclick="resetMission()" class="text-red-500 text-sm font-semibold hover:text-red-700 flex items-center gap-1">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i> Reiniciar Misión
+                    </button>
+                    <div class="flex gap-3">
+                        <button onclick="editMission()" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-semibold">
+                            Editar
+                        </button>
+                        <button onclick="window.print()" class="px-6 py-2 bg-brand-accent text-brand-dark rounded-lg hover:bg-yellow-400 transition-colors font-bold shadow-md flex items-center gap-2">
+                            <i data-lucide="download" class="w-4 h-4"></i> Descargar PDF
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN OCULTA: GUÍA MAESTRA (Para impresión) -->
+        <section id="print-guide" class="print-only p-8 bg-white max-w-4xl mx-auto">
+            <h1 class="text-4xl font-bold text-brand-dark mb-2">Guía Maestra de Storytelling</h1>
+            <p class="text-xl text-brand-mid mb-8">Construye tu Narrativa Digital</p>
+
+            <div class="mb-8 p-4 bg-gray-50 border-l-4 border-brand-accent">
+                <h2 class="text-2xl font-bold mb-2">1. Introducción</h2>
+                <p>Esta guía te acompaña en el proceso de creación de guiones para videos, podcasts o cuentos. La estructura 5W+1H asegura que no dejes cabos sueltos.</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-6 mb-8">
+                <div>
+                    <h3 class="font-bold text-brand-dark">¿QUIÉN? (Personaje)</h3>
+                    <p class="text-sm">No es solo un nombre. Es una personalidad, deseos y miedos. Ejemplo: Leo, un robot que sueña con tener corazón.</p>
+                </div>
+                <div>
+                    <h3 class="font-bold text-brand-dark">¿DÓNDE? (Escenario)</h3>
+                    <p class="text-sm">El mundo físico. ¿Es hostil? ¿Es acogedor? Ejemplo: Una fábrica de reciclaje gigante y solitaria.</p>
+                </div>
+                <div>
+                    <h3 class="font-bold text-brand-dark">¿CUÁNDO? (Tiempo)</h3>
+                    <p class="text-sm">Contexto histórico o momento. Ejemplo: Año 2100, cuando los humanos ya no están.</p>
+                </div>
+                <div>
+                    <h3 class="font-bold text-brand-dark">¿QUÉ? (Conflicto)</h3>
+                    <p class="text-sm">El motor de la historia. Algo rompe la rutina. Ejemplo: Leo encuentra una planta viva y debe protegerla.</p>
+                </div>
+                <div>
+                    <h3 class="font-bold text-brand-dark">¿POR QUÉ? (Motivación)</h3>
+                    <p class="text-sm">La razón interna. Ejemplo: Porque la planta es la única prueba de que la vida existe.</p>
+                </div>
+                <div>
+                    <h3 class="font-bold text-brand-dark">¿CÓMO? (Resolución)</h3>
+                    <p class="text-sm">Acciones concretas. Ejemplo: Construyendo un invernadero móvil con chatarra.</p>
+                </div>
+            </div>
+
+            <div class="mt-8 border-t pt-4">
+                <h3 class="font-bold text-lg mb-2">Tips PRO para Creadores Digitales</h3>
+                <ul class="list-disc pl-5 space-y-1 text-sm">
+                    <li>Empieza el video con el "QUÉ" para enganchar en los primeros 3 segundos.</li>
+                    <li>Usa el "DÓNDE" para definir la paleta de colores de tu diseño.</li>
+                    <li>El "POR QUÉ" es lo que hará que tu audiencia comente y comparta.</li>
+                </ul>
+            </div>
+            
+            <div class="mt-10 text-center text-xs text-gray-400">
+                Recurso Educativo Digital - La Fórmula Secreta
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-brand-dark text-white py-6 mt-auto no-print">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-sm opacity-70">© 2025 La Fórmula Secreta. Herramienta educativa de Storytelling.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts de Funcionalidad -->
+    <script>
+        // Inicializar Iconos
+        lucide.createIcons();
+
+        // Referencias al DOM
+        const screens = {
+            home: document.getElementById('screen-home'),
+            dashboard: document.getElementById('screen-dashboard'),
+            report: document.getElementById('screen-report')
+        };
+        const nav = document.getElementById('navbar');
+        const progressContainer = document.getElementById('progress-container');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const viewReportBtn = document.getElementById('view-report-btn');
+
+        // Campos de entrada
+        const inputs = {
+            who: document.getElementById('input-who'),
+            where: document.getElementById('input-where'),
+            when: document.getElementById('input-when'),
+            what: document.getElementById('input-what'),
+            why: document.getElementById('input-why'),
+            how: document.getElementById('input-how'),
+        };
+
+        // Estado inicial
+        function init() {
+            // Cargar datos guardados
+            const savedData = JSON.parse(localStorage.getItem('secretFormulaData'));
+            if (savedData) {
+                Object.keys(savedData).forEach(key => {
+                    if(inputs[key]) inputs[key].value = savedData[key];
+                });
+                checkProgress();
+            }
+            
+            // Poner fecha
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('current-date').innerText = new Date().toLocaleDateString('es-ES', options);
+        }
+
+        // Navegación
+        function switchScreen(screenName) {
+            // Ocultar todas
+            Object.values(screens).forEach(s => s.classList.add('hidden'));
+            // Mostrar la deseada
+            screens[screenName].classList.remove('hidden');
+            
+            // Lógica de Navbar
+            if (screenName === 'home') {
+                progressContainer.style.display = 'none';
+                viewReportBtn.classList.remove('flex');
+                viewReportBtn.classList.add('hidden');
+            } else {
+                progressContainer.style.display = 'block';
+                // Solo mostrar botón reporte si hay progreso
+                checkProgress();
+            }
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goHome() {
+            switchScreen('home');
+        }
+
+        function startMission() {
+            switchScreen('dashboard');
+        }
+
+        function editMission() {
+            switchScreen('dashboard');
+        }
+
+        // Guardado y Progreso
+        function saveProgress() {
+            const data = {};
+            let filledCount = 0;
+            const total = 6;
+
+            Object.keys(inputs).forEach(key => {
+                const val = inputs[key].value.trim();
+                data[key] = val;
+                
+                // Visual checkmark logic
+                const card = document.getElementById(`card-${getCardNumber(key)}`);
+                const checkmark = card.querySelector('.check-mark');
+                
+                if (val.length > 5) {
+                    filledCount++;
+                    card.classList.add('border-brand-accent');
+                    checkmark.classList.remove('opacity-0');
+                } else {
+                    card.classList.remove('border-brand-accent');
+                    checkmark.classList.add('opacity-0');
+                }
+            });
+
+            localStorage.setItem('secretFormulaData', JSON.stringify(data));
+            
+            // Actualizar barra
+            const percent = Math.round((filledCount / total) * 100);
+            progressBar.style.width = `${percent}%`;
+            progressText.innerText = `${percent}%`;
+
+            // Mostrar botón de reporte si hay al menos 3 respuestas
+            if (filledCount >= 3) {
+                viewReportBtn.classList.remove('hidden');
+                viewReportBtn.classList.add('flex');
+            } else {
+                viewReportBtn.classList.add('hidden');
+                viewReportBtn.classList.remove('flex');
+            }
+        }
+
+        function checkProgress() {
+            saveProgress(); // Re-run logic
+        }
+
+        function getCardNumber(key) {
+            const map = { 'who': 1, 'where': 2, 'when': 3, 'what': 4, 'why': 5, 'how': 6 };
+            return map[key];
+        }
+
+        // Generar Reporte Narrativo
+        function finishMission() {
+            const data = JSON.parse(localStorage.getItem('secretFormulaData')) || {};
+            
+            const who = data.who || "[PERSONAJE NO DEFINIDO]";
+            const where = data.where || "[LUGAR NO DEFINIDO]";
+            const when = data.when || "[TIEMPO NO DEFINIDO]";
+            const what = data.what || "[CONFLICTO NO DEFINIDO]";
+            const why = data.why || "[MOTIVACIÓN NO DEFINIDA]";
+            const how = data.how || "[RESOLUCIÓN NO DEFINIDA]";
+
+            const htmlContent = `
+                <div class="mb-6">
+                    <h3 class="text-brand-mid font-bold uppercase text-xs tracking-wider mb-1">Sinopsis de la Historia</h3>
+                    <p class="text-lg font-serif italic text-gray-800">
+                        "Esta historia trata sobre <strong>${who}</strong>, quien se encuentra en <strong>${where}</strong> durante <strong>${when}</strong>."
+                    </p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-brand-mid">
+                        <h4 class="font-bold text-brand-dark mb-1">El Conflicto Principal</h4>
+                        <p>${what}</p>
+                    </div>
+                    <div class="bg-yellow-50 p-4 rounded-lg border-l-4 border-brand-accent">
+                        <h4 class="font-bold text-brand-dark mb-1">La Motivación</h4>
+                        <p>${why}</p>
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 p-6 rounded-lg border border-gray-200">
+                    <h4 class="font-bold text-brand-dark mb-2 flex items-center gap-2">
+                        <i data-lucide="clapperboard" class="w-4 h-4"></i> Desenlace y Acción
+                    </h4>
+                    <p>${how}</p>
+                </div>
+
+                <div class="mt-8 text-xs text-gray-400 border-t pt-2">
+                    <p>Estructura generada automáticamente basada en el método 5W+1H.</p>
+                </div>
+            `;
+
+            document.getElementById('story-content').innerHTML = htmlContent;
+            lucide.createIcons(); // Refresh icons in new content
+            switchScreen('report');
+        }
+
+        function resetMission() {
+            if(confirm('¿Estás seguro de que quieres borrar todos los datos de la misión y empezar de cero?')) {
+                localStorage.removeItem('secretFormulaData');
+                Object.values(inputs).forEach(inp => inp.value = '');
+                saveProgress(); // Reset UI
+                switchScreen('home');
+            }
+        }
+
+        // Función para manejar la impresión de la Guía Maestra vs el Reporte
+        function showGuide() {
+            // Ocultar contenido normal y mostrar solo la guía para imprimir
+            // Hack CSS simple: Añadimos una clase al body que controla visibilidad
+            const style = document.createElement('style');
+            style.id = 'temp-print-style';
+            style.innerHTML = `
+                @media print {
+                    #screen-report, #screen-dashboard, #screen-home, nav, footer { display: none !important; }
+                    #print-guide { display: block !important; }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            window.print();
+            
+            // Limpiar después
+            setTimeout(() => document.getElementById('temp-print-style').remove(), 1000);
+        }
+
+        // Iniciar app
+        window.addEventListener('load', init);
+
+    </script>
+</body>
+</html>
